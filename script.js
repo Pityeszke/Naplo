@@ -1,46 +1,57 @@
-const diakok = [
-    { nev: "Anna", tantargy: "Matematika", jegy: 5 },
-  { nev: "Anna", tantargy: "Magyar", jegy: 4 },
-  { nev: "Bence", tantargy: "Matematika", jegy: 3 },
-  { nev: "Bence", tantargy: "Angol", jegy: 5 },
-  { nev: "Csilla", tantargy: "Informatika", jegy: 5 },
-  { nev: "Csilla", tantargy: "Matematika", jegy: 4 }
+let jegyek = JSON.parse(localStorage.getItem("jegyek")) || [];
 
-]
-function noveles(){
-    const noveltdiakok = diakok.map(diak => {
-        return {
-            nev: diak.nev,
-            tantargy: diak.tantargy,
-            jegy: diak.jegy + 1
-        }
-    })
-    return noveltdiakok
+const lista = document.getElementById("lista");
+const atlagElem = document.getElementById("atlag");
+
+document.getElementById("hozzaad").addEventListener("click", () => {
+  const tantargy = document.getElementById("tantargy").value;
+  const jegy = Number(document.getElementById("jegy").value);
+  const datum = document.getElementById("datum").value;
+
+  if (!jegy || !datum) return;
+
+  const ujJegy = { tantargy, jegy, datum };
+  jegyek.push(ujJegy);
+
+  mentes();
+  megjelenit();
+});
+
+function megjelenit() {
+  lista.innerHTML = "";
+
+  jegyek.forEach((j, index) => {
+    const li = document.createElement("li");
+    li.textContent = `${j.tantargy} - ${j.jegy} (${j.datum})`;
+
+    const torlesBtn = document.createElement("button");
+    torlesBtn.textContent = "Törlés";
+    torlesBtn.onclick = () => {
+      jegyek = jegyek.filter((_, i) => i !== index);
+      mentes();
+      megjelenit();
+    };
+
+    li.appendChild(torlesBtn);
+    lista.appendChild(li);
+  });
+
+  atlagSzamitas();
 }
-function szures(){
-    const szurtdiakok = diakok.filter(diak => diak.jegy == 5)
-    return szurtdiakok
+
+function atlagSzamitas() {
+  if (jegyek.length === 0) {
+    atlagElem.textContent = "0";
+    return;
+  }
+
+  const osszeg = jegyek.reduce((sum, j) => sum + j.jegy, 0);
+  atlagElem.textContent = (osszeg / jegyek.length).toFixed(2);
 }
-function atlag(){
-    const atlagdiakok = diakok.reduce((atlag, diak) => atlag + diak.jegy, 0) / diakok.length
-    return atlagdiakok
+
+function mentes() {
+  localStorage.setItem("jegyek", JSON.stringify(jegyek));
 }
-function infoOt(){
-    const diak = diakok.find(diak => diak.jegy == 5 && diak.tantargy == "Informatika")
-    return diak
-}
-function egyes(){
-    const egyesdiakok = diakok.some(diak => diak.jegy == 1)
-    return egyesdiakok
-}
-function legalabbharom(){
-    const legalabbharomdiakok = diakok.every(diak => diak.jegy >= 3)
-    return legalabbharomdiakok
-}
-function ujdiak(){
-    const Nev = diakok.length + 1
-    const Tantargy = document.getElementById("tantargy").value
-    const Jegy = parseInt(document.getElementById("jegy").value)
-    const diakok = [...diakok,{nev: String.toString(Nev), tantargy: Tantargy, jegy: Jegy}]
-    return diakok
-}
+
+// első betöltéskor
+megjelenit();
