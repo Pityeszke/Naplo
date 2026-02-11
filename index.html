@@ -7,7 +7,24 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    
+    <h2>Jegy napló</h2>
+
+<select id="tantargy">
+  <option>Matematika</option>
+  <option>Magyar</option>
+  <option>Angol</option>
+</select>
+
+<input type="number" id="jegy" min="1" max="5">
+<input type="date" id="datum">
+
+<button id="hozzaad">Hozzáadás</button>
+
+<h3>Jegyek:</h3>
+<ul id="lista"></ul>
+
+<h3>Átlag: <span id="atlag">0</span></h3>
+
     <script src="script.js"></script>
 </body>
 </html>
